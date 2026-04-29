@@ -360,8 +360,10 @@ const TEMPLATES = {
   orders: {
     filename: "orders_template.csv",
     headers: [
+      "Name",
       "Email",
       "Financial Status",
+      "Created at",
       "Line Item Name",
       "Line Item SKU",
       "Line Item Quantity",
@@ -375,11 +377,14 @@ const TEMPLATES = {
       "Total Price",
       "Tags",
       "Note",
+      "Id",
     ],
     sample: [
       [
+        "#1001",
         "john.doe@example.com",
         "paid",
+        "2024-01-15T10:00:00Z",
         "Blue Denim Jeans",
         "BDJ-M-001",
         "1",
@@ -393,10 +398,13 @@ const TEMPLATES = {
         "49.99",
         "migrated",
         "Imported from WooCommerce",
+        "1234567890",
       ],
       [
+        "#1002",
         "jane.smith@example.com",
         "paid",
+        "2024-02-02T14:30:00Z",
         "Cotton White T-Shirt",
         "CWT-S-001",
         "2",
@@ -410,6 +418,7 @@ const TEMPLATES = {
         "39.98",
         "migrated",
         "",
+        "1234567891",
       ],
     ],
   },
