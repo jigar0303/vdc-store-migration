@@ -69,3 +69,4 @@ If you are importing **Customers**, Shopify requires explicit approval for data 
 
 ## License
 MIT License
+# vdc-store-migration
