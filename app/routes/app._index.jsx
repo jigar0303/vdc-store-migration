@@ -13,7 +13,6 @@ import {
   EmptyState,
   Banner,
   Divider,
-  Box,
 } from "@shopify/polaris";
 import { TitleBar } from "@shopify/app-bridge-react";
 import { authenticate } from "../shopify.server";

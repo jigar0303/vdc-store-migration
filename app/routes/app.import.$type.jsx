@@ -4,14 +4,12 @@ import { useState, useCallback } from "react";
 import Papa from "papaparse";
 import {
   Page,
-  Layout,
   Card,
   Text,
   Button,
   BlockStack,
   InlineStack,
   DataTable,
-  Badge,
   Banner,
   ProgressBar,
   Divider,
@@ -43,7 +41,26 @@ const ENTITY_CONFIG = {
   orders: {
     label: "Orders",
     icon: "🛒",
-    requiredColumns: ["Email", "Line Item Name", "Line Item Price"],
+    // Supports two formats:
+    // 1) App template: "Line Item Name" / "Line Item Price" ...
+    // 2) Shopify Orders export: "Lineitem name" / "Lineitem price" ...
+    requiredColumns: ["Email"],
+    validateHeaders: (headers) => {
+      const hasTemplateLineItems =
+        headers.includes("Line Item Name") && headers.includes("Line Item Price");
+      const hasShopifyExportLineItems =
+        headers.includes("Lineitem name") && headers.includes("Lineitem price");
+
+      if (!hasTemplateLineItems && !hasShopifyExportLineItems) {
+        return {
+          ok: false,
+          error:
+            'For Orders import, CSV must include either "Line Item Name" + "Line Item Price" (template) or "Lineitem name" + "Lineitem price" (Shopify export).',
+        };
+      }
+
+      return { ok: true };
+    },
     importFn: importOrders,
   },
   pages: {
@@ -120,13 +137,17 @@ export const action = async ({ request, params }) => {
   }
 
   const headers = rows[0];
-  const missingCols = config.requiredColumns.filter(
-    (col) => !headers.includes(col)
-  );
+  const missingCols = config.requiredColumns.filter((col) => !headers.includes(col));
   if (missingCols.length > 0) {
     return json({
       error: `Missing required columns: ${missingCols.join(", ")}. Please download the template and use the correct column headers.`,
     });
+  }
+  if (typeof config.validateHeaders === "function") {
+    const check = config.validateHeaders(headers);
+    if (!check?.ok) {
+      return json({ error: check?.error || "Invalid CSV format." }, { status: 400 });
+    }
   }
 
   // Create import job
@@ -223,6 +244,11 @@ export default function ImportPage() {
               <List.Item>Keep column headers exactly as they are</List.Item>
               <List.Item>Required columns: <strong>{config.requiredColumns.join(", ")}</strong></List.Item>
               <List.Item>Save as CSV format (not XLSX)</List.Item>
+              {type === "orders" && (
+                <List.Item>
+                  Orders supports both the downloaded template <em>and</em> Shopify’s own <strong>Orders export CSV</strong> (auto-detected).
+                </List.Item>
+              )}
             </List>
             <Box>
               <Button url={`/app/download-template/${type}`} target="_blank">
